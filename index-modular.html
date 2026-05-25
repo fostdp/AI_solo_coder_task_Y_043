@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>花粉管生长与胚珠吸引模拟 - 模块化版本</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .version-badge {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 1000;
+        }
+        .module-info {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-top: 1px solid #e9ecef;
+            font-size: 13px;
+            color: #666;
+        }
+        .module-info h4 {
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .module-info ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="version-badge">模块化版本 v2.0</div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🌸 花粉管生长与胚珠吸引模拟</h1>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="label">时间:</span>
+                    <span id="timer" class="value">60</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">得分:</span>
+                    <span id="score" class="value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">效率:</span>
+                    <span id="efficiency" class="value">0%</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-wrapper">
+            <canvas id="gameCanvas"></canvas>
+            <div class="gradient-legend">
+                <div class="legend-title">趋化因子浓度</div>
+                <div class="legend-gradient"></div>
+                <div class="legend-labels">
+                    <span>低</span>
+                    <span>高</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>生长速度:</label>
+                <input type="range" id="speedSlider" min="1" max="10" value="5">
+                <span id="speedValue">5</span>
+            </div>
+            <div class="control-group">
+                <label>趋化性敏感度:</label>
+                <input type="range" id="sensitivitySlider" min="0" max="100" value="50">
+                <span id="sensitivityValue">50%</span>
+            </div>
+            <button id="startBtn" class="btn btn-primary">开始游戏</button>
+            <button id="resetBtn" class="btn btn-secondary">重置</button>
+        </div>
+        
+        <div class="instructions">
+            <h3>游戏说明</h3>
+            <ul>
+                <li>使用 <strong>鼠标</strong> 控制花粉管顶端生长方向</li>
+                <li>感知 <strong>化学梯度</strong>（颜色越红浓度越高）向胚珠生长</li>
+                <li>按 <strong>V</strong> 键显示/隐藏梯度向量场</li>
+                <li>按 <strong>C</strong> 键显示/隐藏钙浓度着色路径</li>
+                <li>在限时内到达胚珠，路径越短效率越高</li>
+            </ul>
+        </div>
+
+        <div class="module-info">
+            <h4>📦 模块化架构</h4>
+            <ul>
+                <li><strong>GradientField</strong>: 独立计算和管理化学浓度场，支持障碍物、梯度向量可视化</li>
+                <li><strong>GrowthDynamics</strong>: 读取局部浓度，计算生长方向和速度，完全解耦</li>
+                <li>支持钙浓度-生长速度耦合：高浓度区域生长更快</li>
+                <li>零梯度随机游走：无方向偏置问题已修复</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div id="gameOverModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">游戏结束</h2>
+            <p id="modalMessage"></p>
+            <div class="final-stats">
+                <p>最终得分: <span id="finalScore">0</span></p>
+                <p>路径效率: <span id="finalEfficiency">0%</span></p>
+            </div>
+            <button id="restartBtn" class="btn btn-primary">再来一次</button>
+        </div>
+    </div>
+
+    <script src="modules/RandomGenerator.js"></script>
+    <script src="modules/GradientField.js"></script>
+    <script src="modules/GrowthDynamics.js"></script>
+    <script src="game-modular.js"></script>
+</body>
+</html>

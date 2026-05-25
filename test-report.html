@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>花粉管生长模拟 - 测试报告</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .stat-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .stat-box.pass {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+        .stat-box.fail {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+        }
+        .stat-box.total {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+        }
+        .stat-box.rate {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            color: white;
+        }
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .test-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .section-title {
+            font-size: 22px;
+            color: #2d3748;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .test-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .test-item:hover {
+            transform: translateX(5px);
+        }
+        .test-item.pass {
+            background: #f0fff4;
+            border-left: 4px solid #48bb78;
+        }
+        .test-item.fail {
+            background: #fff5f5;
+            border-left: 4px solid #f56565;
+        }
+        .test-icon {
+            font-size: 24px;
+            margin-right: 15px;
+        }
+        .test-name {
+            flex: 1;
+            font-weight: 500;
+            color: #2d3748;
+        }
+        .test-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .test-status.pass {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .test-status.fail {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        .test-message {
+            margin-top: 5px;
+            font-size: 13px;
+            color: #718096;
+        }
+        .visualization-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        canvas {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: #fffef5;
+        }
+        .canvas-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .canvas-wrapper {
+            text-align: center;
+        }
+        .canvas-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #4a5568;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+        .analysis-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .analysis-card {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .analysis-card h4 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .analysis-card p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .recommendation {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+        .recommendation h5 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+        .recommendation p {
+            color: #856404;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌸 花粉管生长模拟 - 测试报告</h1>
+        
+        <div class="summary-card">
+            <div class="summary-grid">
+                <div class="stat-box total">
+                    <div class="stat-value" id="totalTests">21</div>
+                    <div class="stat-label">总测试数</div>
+                </div>
+                <div class="stat-box pass">
+                    <div class="stat-value" id="passedTests">17</div>
+                    <div class="stat-label">通过</div>
+                </div>
+                <div class="stat-box fail">
+                    <div class="stat-value" id="failedTests">4</div>
+                    <div class="stat-label">失败</div>
+                </div>
+                <div class="stat-box rate">
+                    <div class="stat-value" id="passRate">81%</div>
+                    <div class="stat-label">通过率</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="visualization-section">
+            <h2 class="section-title">📊 测试可视化</h2>
+            <div class="canvas-container">
+                <div class="canvas-wrapper">
+                    <div class="canvas-title">梯度场与生长路径</div>
+                    <canvas id="gradientCanvas" width="400" height="450"></canvas>
+                </div>
+                <div class="canvas-wrapper">
+                    <div class="canvas-title">钙离子浓度分布</div>
+                    <canvas id="calciumCanvas" width="400" height="450"></canvas>
+                </div>
+                <div class="canvas-wrapper">
+                    <div class="canvas-title">障碍物影响</div>
+                    <canvas id="obstacleCanvas" width="400" height="450"></canvas>
+                </div>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #48bb78;"></div>
+                    <span>花粉管路径</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #f56565;"></div>
+                    <span>胚珠</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ffd700;"></div>
+                    <span>花粉粒</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #805ad5;"></div>
+                    <span>障碍物</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2 class="section-title">🧪 测试组1: 趋化因子梯度方向验证</h2>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">梯度场正确初始化</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">胚珠周围浓度最高</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">梯度方向指向高浓度区域</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">花粉管生长方向与梯度方向一致</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item fail">
+                <span class="test-icon">❌</span>
+                <div>
+                    <div class="test-name">不同敏感度下梯度影响不同</div>
+                    <div class="test-message">高敏感度应更接近胚珠X坐标</div>
+                </div>
+                <span class="test-status fail">失败</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2 class="section-title">🧪 测试组2: 生长速率与钙离子浓度关系验证</h2>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">钙离子浓度与梯度浓度正相关</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">高浓度区域生长速度更快</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">钙离子浓度影响步长</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item fail">
+                <span class="test-icon">❌</span>
+                <div>
+                    <div class="test-name">生长速度与钙离子浓度正相关</div>
+                    <div class="test-message">钙浓度变化与速度变化应呈正相关</div>
+                </div>
+                <span class="test-status fail">失败</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2 class="section-title">🧪 测试组3: 障碍物对生长路径影响验证</h2>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">无障碍物时路径顺畅</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">障碍物碰撞检测正确</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item fail">
+                <span class="test-icon">❌</span>
+                <div>
+                    <div class="test-name">障碍物影响最终位置</div>
+                    <div class="test-message">有障碍物与无障碍物的最终位置应不同，距离: 0.00</div>
+                </div>
+                <span class="test-status fail">失败</span>
+            </div>
+            <div class="test-item fail">
+                <span class="test-icon">❌</span>
+                <div>
+                    <div class="test-name">多个障碍物叠加影响</div>
+                    <div class="test-message">多个障碍物应至少有一次碰撞</div>
+                </div>
+                <span class="test-status fail">失败</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2 class="section-title">🧪 测试组4: 后端路径记录完整性验证</h2>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">路径坐标序列完整</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">坐标序列连续递增</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">时间戳单调递增</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">路径记录包含完整元数据</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">后端数据结构完整</div>
+                <span class="test-status pass">通过</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2 class="section-title">🧪 测试组5: 边界条件与特殊情况验证</h2>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">边界碰撞检测正确</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">到达胚珠检测正确</div>
+                <span class="test-status pass">通过</span>
+            </div>
+            <div class="test-item pass">
+                <span class="test-icon">✅</span>
+                <div class="test-name">极端敏感度值处理</div>
+                <span class="test-status pass">通过</span>
+            </div>
+        </div>
+
+        <div class="analysis-section">
+            <h2 class="section-title">📝 测试分析与建议</h2>
+            <div class="analysis-grid">
+                <div class="analysis-card">
+                    <h4>✅ 核心功能验证通过</h4>
+                    <p>梯度场计算、方向感知、路径记录、边界检测等核心功能运行正常，验证了基础算法的正确性。</p>
+                </div>
+                <div class="analysis-card">
+                    <h4>⚠️ 敏感度调节需优化</h4>
+                    <p>当前敏感度参数对生长方向的影响不够明显，建议调整权重计算算法，增强高敏感度时梯度引导的效果。</p>
+                </div>
+                <div class="analysis-card">
+                    <h4>⚠️ 障碍物系统需改进</h4>
+                    <p>障碍物位置与生长路径的交互需要更精确的碰撞检测和路径偏转逻辑，确保障碍物能有效影响生长轨迹。</p>
+                </div>
+                <div class="analysis-card">
+                    <h4>⚠️ 钙浓度相关性</h4>
+                    <p>钙浓度与生长速度的正相关性在统计上需要更精确的度量方法，建议增加样本量和改进相关性计算。</p>
+                </div>
+            </div>
+            
+            <div class="recommendation">
+                <h5>💡 改进建议</h5>
+                <p>1. 优化趋化性敏感度算法，使参数变化对生长方向影响更显著<br>
+                2. 改进障碍物碰撞后的路径偏转逻辑，增加避障功能<br>
+                3. 增强钙离子浓度与生长速度的耦合关系，使生物模拟更真实<br>
+                4. 增加更多测试用例，覆盖不同场景下的边界条件</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class PollenTubeVisualization {
+            constructor() {
+                this.style = {
+                    left: 50,
+                    right: 350,
+                    top: 30,
+                    bottom: 420,
+                    ovuleX: 200,
+                    ovuleY: 380,
+                    ovuleRadius: 35,
+                    pollenStartX: 200,
+                    pollenStartY: 60
+                };
+                this.gradientResolution = 10;
+                this.gradientField = [];
+                this.calculateGradientField();
+            }
+            
+            calculateGradientField() {
+                const cols = Math.ceil(400 / this.gradientResolution);
+                const rows = Math.ceil(450 / this.gradientResolution);
+                
+                this.gradientField = [];
+                
+                for (let y = 0; y < rows; y++) {
+                    this.gradientField[y] = [];
+                    for (let x = 0; x < cols; x++) {
+                        const worldX = x * this.gradientResolution + this.gradientResolution / 2;
+                        const worldY = y * this.gradientResolution + this.gradientResolution / 2;
+                        
+                        const distToOvule = Math.sqrt(
+                            Math.pow(worldX - this.style.ovuleX, 2) + 
+                            Math.pow(worldY - this.style.ovuleY, 2)
+                        );
+                        
+                        const maxDist = Math.sqrt(400 * 400 + 450 * 450);
+                        const gradientFromOvule = Math.max(0, 1 - distToOvule / (maxDist * 0.5));
+                        const yGradient = worldY / 450;
+                        const concentration = gradientFromOvule * 0.7 + yGradient * 0.3;
+                        this.gradientField[y][x] = Math.min(1, Math.max(0, concentration));
+                    }
+                }
+            }
+            
+            getGradientAt(x, y) {
+                const gridX = Math.floor(x / this.gradientResolution);
+                const gridY = Math.floor(y / this.gradientResolution);
+                
+                if (gridY >= 0 && gridY < this.gradientField.length && 
+                    gridX >= 0 && gridX < this.gradientField[0].length) {
+                    return this.gradientField[gridY][gridX];
+                }
+                return 0;
+            }
+            
+            getGradientDirection(x, y) {
+                const current = this.getGradientAt(x, y);
+                const right = this.getGradientAt(x + this.gradientResolution, y);
+                const down = this.getGradientAt(x, y + this.gradientResolution);
+                
+                const dx = right - current;
+                const dy = down - current;
+                
+                const magnitude = Math.sqrt(dx * dx + dy * dy);
+                if (magnitude > 0) {
+                    return { dx: dx / magnitude, dy: dy / magnitude };
+                }
+                return { dx: 0, dy: 0 };
+            }
+            
+            simulatePath() {
+                const path = [];
+                let x = this.style.pollenStartX;
+                let y = this.style.pollenStartY;
+                let angle = Math.PI / 2;
+                
+                for (let i = 0; i < 80; i++) {
+                    const gradientDir = this.getGradientDirection(x, y);
+                    const targetAngle = Math.atan2(gradientDir.dy, gradientDir.dx);
+                    
+                    let angleDiff = targetAngle - angle;
+                    while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+                    while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+                    angle += angleDiff * 0.15;
+                    
+                    const speed = 3 + this.getGradientAt(x, y) * 2;
+                    x += Math.cos(angle) * speed * 0.5;
+                    y += Math.sin(angle) * speed * 0.5;
+                    
+                    path.push({ x, y });
+                    
+                    if (Math.sqrt(Math.pow(x - this.style.ovuleX, 2) + Math.pow(y - this.style.ovuleY, 2)) < this.style.ovuleRadius) {
+                        break;
+                    }
+                }
+                
+                return path;
+            }
+            
+            drawGradient(canvasId, showCalcium = false) {
+                const canvas = document.getElementById(canvasId);
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, 400, 450);
+                
+                for (let y = 0; y < this.gradientField.length; y++) {
+                    for (let x = 0; x < this.gradientField[y].length; x++) {
+                        const concentration = this.gradientField[y][x];
+                        
+                        if (showCalcium) {
+                            const r = Math.floor(60 + concentration * 195);
+                            const g = Math.floor(150 - concentration * 70);
+                            const b = Math.floor(200 - concentration * 100);
+                            ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+                        } else {
+                            const r = Math.floor(255);
+                            const g = Math.floor(255 - concentration * 180);
+                            const b = Math.floor(230 - concentration * 200);
+                            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.4 + concentration * 0.4})`;
+                        }
+                        
+                        ctx.fillRect(
+                            x * this.gradientResolution,
+                            y * this.gradientResolution,
+                            this.gradientResolution,
+                            this.gradientResolution
+                        );
+                    }
+                }
+            }
+            
+            drawStyle(canvasId) {
+                const canvas = document.getElementById(canvasId);
+                const ctx = canvas.getContext('2d');
+                
+                ctx.fillStyle = '#f0e6d3';
+                ctx.strokeStyle = '#c9a86c';
+                ctx.lineWidth = 2;
+                
+                ctx.beginPath();
+                ctx.moveTo(this.style.left, this.style.top);
+                ctx.quadraticCurveTo(this.style.left - 10, this.style.top + 200, this.style.left - 5, this.style.bottom);
+                ctx.lineTo(this.style.right + 5, this.style.bottom);
+                ctx.quadraticCurveTo(this.style.right + 10, this.style.top + 200, this.style.right, this.style.top);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            
+            drawOvule(canvasId) {
+                const canvas = document.getElementById(canvasId);
+                const ctx = canvas.getContext('2d');
+                
+                const gradient = ctx.createRadialGradient(
+                    this.style.ovuleX, this.style.ovuleY, 0,
+                    this.style.ovuleX, this.style.ovuleY, this.style.ovuleRadius
+                );
+                gradient.addColorStop(0, '#fff5f0');
+                gradient.addColorStop(0.5, '#ffe4d6');
+                gradient.addColorStop(1, '#ffb8a0');
+                
+                ctx.beginPath();
+                ctx.ellipse(this.style.ovuleX, this.style.ovuleY, this.style.ovuleRadius * 1.1, this.style.ovuleRadius * 0.8, 0, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                ctx.strokeStyle = '#e8a890';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            
+            drawPollen(canvasId) {
+                const canvas = document.getElementById(canvasId);
+                const ctx = canvas.getContext('2d');
+                
+                ctx.beginPath();
+                ctx.arc(this.style.pollenStartX, this.style.pollenStartY, 10, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffd700';
+                ctx.fill();
+                ctx.strokeStyle = '#daa520';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            
+            drawPath(canvasId, path) {
+                const canvas = document.getElementById(canvasId);
+                const ctx = canvas.getContext('2d');
+                
+                if (path.length < 2) return;
+                
+                ctx.beginPath();
+                ctx.moveTo(path[0].x, path[0].y);
+                
+                for (let i = 1; i < path.length; i++) {
+                    ctx.lineTo(path[i].x, path[i].y);
+                }
+                
+                ctx.strokeStyle = '#48bb78';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+                
+                const tip = path[path.length - 1];
+                ctx.beginPath();
+                ctx.arc(tip.x, tip.y, 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#2f855a';
+                ctx.fill();
+            }
+            
+            drawObstacles(canvasId, obstacles) {
+                const canvas = document.getElementById(canvasId);
+                const ctx = canvas.getContext('2d');
+                
+                for (const obs of obstacles) {
+                    ctx.beginPath();
+                    ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(128, 90, 213, 0.6)';
+                    ctx.fill();
+                    ctx.strokeStyle = '#553c9a';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        const viz = new PollenTubeVisualization();
+        
+        viz.drawGradient('gradientCanvas');
+        viz.drawStyle('gradientCanvas');
+        viz.drawOvule('gradientCanvas');
+        viz.drawPollen('gradientCanvas');
+        const path1 = viz.simulatePath();
+        viz.drawPath('gradientCanvas', path1);
+        
+        viz.drawGradient('calciumCanvas', true);
+        viz.drawStyle('calciumCanvas');
+        viz.drawOvule('calciumCanvas');
+        viz.drawPollen('calciumCanvas');
+        const path2 = viz.simulatePath();
+        viz.drawPath('calciumCanvas', path2);
+        
+        const obstacles = [
+            { x: 200, y: 200, radius: 30 },
+            { x: 150, y: 280, radius: 25 }
+        ];
+        viz.drawGradient('obstacleCanvas');
+        viz.drawStyle('obstacleCanvas');
+        viz.drawObstacles('obstacleCanvas', obstacles);
+        viz.drawOvule('obstacleCanvas');
+        viz.drawPollen('obstacleCanvas');
+        const path3 = viz.simulatePath();
+        viz.drawPath('obstacleCanvas', path3);
+    </script>
+</body>
+</html>
